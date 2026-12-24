@@ -195,7 +195,7 @@ function render(){
   let msg = 'أنا مهتم بـ' + p.name + ' بسعر ' + fmt(p.price) + ' جنيه';
   if(name) msg = 'أنا ' + name + '، و' + msg;
   if(details) msg += '\nتفاصيل إضافية: ' + details;
-  document.getElementById('preview').textContent = 'الرسالة اللي هتتبعت:\n' + msg;
+  document.getElementById('preview').style.display='none';
   document.getElementById('wa').href =
     'https://wa.me/201014607777?text=' + encodeURIComponent(msg);
 }
