@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="قرطام استيل - رامبات تحميل من 4 لـ10 طن وحلول تخزين حديد بدهان فرن">
 <title>قرطام استيل | KORTAM STEEL</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
@@ -46,6 +47,7 @@ body{padding-bottom:74px}
 </style>
 </head>
 <body>
+<noscript><div style="background:#ff7a1a;color:#fff;padding:14px;text-align:center;font-weight:700">لأفضل تجربة فعّل الجافاسكريبت، أو كلمنا على 01014607777</div></noscript>
 <header><b data-ar="قرطام استيل" data-en="Kortam Steel">قرطام استيل</b><span>KORTAM STEEL</span><button class="lang" id="langBtn" onclick="toggleLang()">EN</button></header>
 
 <div class="hero">
@@ -67,11 +69,11 @@ body{padding-bottom:74px}
   <div class="order">
     <div id="chosen"></div>
     <label for="name">اسمك</label>
-    <input id="name" placeholder="مثال: أحمد محمد">
+    <input id="name" maxlength="60" autocomplete="name" placeholder="مثال: أحمد محمد">
     <label for="details">تفاصيل إضافية عايز تضيفها في الرامب أو الحاجة</label>
-    <textarea id="details" rows="4" placeholder="مثال: عايز لون معين، عجلات أكبر، طول مختلف، مكان التسليم..."></textarea>
+    <textarea id="details" rows="4" maxlength="500" placeholder="مثال: عايز لون معين، عجلات أكبر، طول مختلف، مكان التسليم..."></textarea>
     <div id="preview"></div>
-    <a class="wa" id="wa" href="#" target="_blank">اطلب عبر واتساب بالتفاصيل</a>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener noreferrer">اطلب عبر واتساب بالتفاصيل</a>
   </div>
 </section>
 
@@ -109,13 +111,13 @@ body{padding-bottom:74px}
   <p class="sub" data-ar="مطلوب فنيين لحام ومساعدي فني لحام." data-en="We are hiring welding technicians and welding technician assistants.">مطلوب فنيين لحام ومساعدي فني لحام.</p>
   <div class="order">
     <p style="line-height:2" data-ar="لو عندك خبرة في اللحام أو عايز تتعلم وتشتغل مع فريق محترم، كلمنا على 01014607777 أو 01017574574، أو ابعت اسمك وخبرتك واتساب." data-en="If you have welding experience or want to learn with a solid team, call 01014607777 or 01017574574, or send your name and experience on WhatsApp.">لو عندك خبرة في اللحام أو عايز تتعلم وتشتغل مع فريق محترم، كلمنا على 01014607777 أو 01017574574، أو ابعت اسمك وخبرتك واتساب.</p>
-    <a class="wa" href="https://wa.me/201014607777?text=%D8%A3%D9%86%D8%A7%20%D9%85%D9%87%D8%AA%D9%85%20%D8%A8%D9%88%D8%B8%D9%8A%D9%81%D8%A9%20%D9%81%D9%86%D9%8A%20%D9%84%D8%AD%D8%A7%D9%85%20%D9%81%D9%8A%20%D9%82%D8%B1%D8%B7%D8%A7%D9%85%20%D8%A7%D8%B3%D8%AA%D9%8A%D9%84" target="_blank" data-ar="قدّم عبر واتساب" data-en="Apply on WhatsApp">قدّم عبر واتساب</a>
+    <a class="wa" href="https://wa.me/201014607777?text=%D8%A3%D9%86%D8%A7%20%D9%85%D9%87%D8%AA%D9%85%20%D8%A8%D9%88%D8%B8%D9%8A%D9%81%D8%A9%20%D9%81%D9%86%D9%8A%20%D9%84%D8%AD%D8%A7%D9%85%20%D9%81%D9%8A%20%D9%82%D8%B1%D8%B7%D8%A7%D9%85%20%D8%A7%D8%B3%D8%AA%D9%8A%D9%84" target="_blank" rel="noopener noreferrer" data-ar="قدّم عبر واتساب" data-en="Apply on WhatsApp">قدّم عبر واتساب</a>
   </div>
 </section>
 
 <div class="sticky">
   <a class="call" href="tel:+201014607777" data-ar="اتصل بينا" data-en="Call us">اتصل بينا</a>
-  <a class="whats" href="https://wa.me/201014607777" target="_blank" data-ar="واتساب" data-en="WhatsApp">واتساب</a>
+  <a class="whats" href="https://wa.me/201014607777" target="_blank" rel="noopener noreferrer" data-ar="واتساب" data-en="WhatsApp">واتساب</a>
 </div>
 
 <footer>
@@ -147,7 +149,7 @@ function render(){
     card.onclick = ()=>{ selected=i; render(); };
     grid.appendChild(card);
   });
-  const p = products[selected];
+  const p = products[selected] || products[0];
   document.getElementById('chosen').innerHTML =
     '<b>المنتج المختار:</b> ' + p.name + ' — ' + fmt(p.price) + ' جنيه';
   const name = document.getElementById('name').value.trim();
@@ -159,9 +161,11 @@ function render(){
   document.getElementById('wa').href =
     'https://wa.me/201014607777?text=' + encodeURIComponent(msg);
 }
-document.getElementById('name').addEventListener('input', render);
-document.getElementById('details').addEventListener('input', render);
-render();
+try{
+  document.getElementById('name').addEventListener('input', render);
+  document.getElementById('details').addEventListener('input', render);
+  render();
+}catch(e){ console.error(e); }
 
 let lang = 'ar';
 function toggleLang(){
@@ -192,7 +196,7 @@ function showCompare(){
     ? 'نفس السعر، الفرق في المواصفات بس.'
     : 'فرق السعر بينهم: ' + fmt(diff) + ' جنيه.';
 }
-fillCompare();
+try{ fillCompare(); }catch(e){ console.error(e); }
 </script>
 </body>
 </html>
