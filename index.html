@@ -213,6 +213,17 @@ summary{list-style:none;display:flex;justify-content:space-between;gap:10px}summ
   <button class="btn btn-dark" onclick="openCompare()" data-ar="افتح المقارنة" data-en="Open comparison">افتح المقارنة</button>
 </section>
 
+
+<section id="ramps3d">
+  <h2 data-ar="شوف الرامب من كل زاوية" data-en="See the ramp from every angle">شوف الرامب من كل زاوية</h2>
+  <p class="sub" data-ar="اسحب أي مجسم عشان تلفه وتشوف تفاصيله." data-en="Drag any model to rotate it and see its details.">اسحب أي مجسم عشان تلفه وتشوف تفاصيله.</p>
+  <div class="p3d"><canvas class="rampCanvas" data-type="yellow" tabindex="0"></canvas>
+  <div class="p3side"><h3 data-ar="رامب هيدروليك أصفر ورمادي" data-en="Yellow and grey hydraulic ramp">رامب هيدروليك أصفر ورمادي</h3></div></div>
+  <div class="p3d"><canvas class="rampCanvas" data-type="black" tabindex="0"></canvas>
+  <div class="p3side"><h3 data-ar="رامب أسود بخطوط تحذير" data-en="Black ramp with hazard stripes">رامب أسود بخطوط تحذير</h3></div></div>
+  <div class="p3d"><canvas class="rampCanvas" data-type="blue" tabindex="0"></canvas>
+  <div class="p3side"><h3 data-ar="رامب هيدروليك أزرق" data-en="Blue hydraulic ramp">رامب هيدروليك أزرق</h3></div></div>
+</section>
 <section id="storage">
   <h2 data-ar="حلول التخزين" data-en="Storage solutions">حلول التخزين</h2>
   <p class="sub" data-ar="مش رامبات بس، عندنا حلول تخزين حديد قوية وعملية للمخازن والثلاجات، بدهان فرن وبجودة تعتمد عليها." data-en="Not just ramps: strong, practical steel storage solutions for warehouses and cold stores, with oven paint and quality you can rely on.">مش رامبات بس، عندنا حلول تخزين حديد قوية وعملية للمخازن والثلاجات، بدهان فرن وبجودة تعتمد عليها.</p>
@@ -453,6 +464,53 @@ fillOptions(); $('cmpB').value = 5; render();
   cv.onkeydown = e => { const m = {ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key]; if(m){ e.preventDefault(); turn(...m); } };
   new ResizeObserver(draw).observe(cv);
 })();
+
+/* Interactive ramp models */
+document.querySelectorAll('.rampCanvas').forEach(cv=>{
+  const cx=cv.getContext('2d'); let ang=-0.6, drag=false, lx=0;
+  const type=cv.dataset.type;
+  const C = type==='yellow' ? {top:'#5a6470',side:'#ffc400',frame:'#39424d',stripe:'#111'}
+    : type==='black' ? {top:'#1c1f24',side:'#101216',frame:'#262b33',stripe:'#ffc400'}
+    : {top:'#0b46e0',side:'#0830a8',frame:'#0a3bb5',stripe:'#ffffff'};
+  function draw(){
+    const dpr=window.devicePixelRatio||1, w=cv.clientWidth||340, h=280;
+    if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,w,h);
+    const ca=Math.cos(ang), sa=Math.sin(ang), S=Math.min(w,h)*0.62;
+    const P=(x,y,z)=>[w/2+(x*ca-z*sa)*S, h*0.72-(y+(x*sa+z*ca)*0.42)*S];
+    const poly=(pts,fill)=>{cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=fill;cx.fill();cx.strokeStyle='#00000033';cx.stroke();};
+    const line=(a,b,col,wid)=>{cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.strokeStyle=col;cx.lineWidth=wid;cx.lineCap='round';cx.stroke();};
+    // ground shadow
+    cx.beginPath();cx.ellipse(w/2,h*0.82,S*0.85,S*0.16,0,0,7);cx.fillStyle='#00000022';cx.fill();
+    // base frame
+    const b=[P(-.62,0,-.34),P(.62,0,-.34),P(.62,0,.34),P(-.62,0,.34)];
+    poly(b,C.frame);
+    // side triangles
+    [-.34,.34].forEach(z=>{
+      poly([P(-.58,.03,z),P(.58,.03,z),P(.58,.52,z)],C.side);
+    });
+    // inclined platform
+    poly([P(-.62,.06,-.36),P(.62,.55,-.36),P(.62,.55,.36),P(-.62,.06,.36)],C.top);
+    // platform ribs
+    for(let i=0;i<=6;i++){const t=i/6,x=-.62+1.24*t,y=.06+.49*t;
+      line(P(x,y,-.36),P(x,y,.36),'#ffffff2e',2);}
+    // hazard stripes on front edge
+    for(let i=0;i<10;i++){const z=-.36+.072*i;
+      poly([P(-.62,.06,z),P(-.62,.06,z+.036),P(-.50,.11,z+.036),P(-.50,.11,z)],i%2?C.stripe:C.top);}
+    // hydraulic cylinders
+    [-.2,.2].forEach(z=>{
+      line(P(-.05,.03,z),P(.28,.38,z),'#222',9);
+      line(P(.10,.20,z),P(.28,.38,z),'#cfd6de',5);
+    });
+    // support legs
+    [[-.55,-.3],[-.55,.3],[.55,-.3],[.55,.3]].forEach(([x,z])=>line(P(x,0,z),P(x,.12,z),C.frame,7));
+  }
+  draw();
+  cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;ang+=(e.clientX-lx)*0.012;lx=e.clientX;draw();});
+  cv.addEventListener('pointerup',()=>drag=false);
+  window.addEventListener('resize',draw);
+});
 </script>
 </body>
 </html>
