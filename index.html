@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قرطام استيل | KORTAM STEEL</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
+body{background:#f2f5f9;color:#10233d}
+header{background:linear-gradient(135deg,#071a33,#0b3a6e);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header b{font-size:20px}header span{font-size:12px;opacity:.85;letter-spacing:1px}
+.hero{background:linear-gradient(135deg,#071a33,#0d4a8a);color:#fff;padding:44px 20px;text-align:center}
+.hero h1{font-size:42px;line-height:1.2}.hero h1 em{color:#ff7a1a;font-style:normal}
+.hero p{margin:12px auto 20px;max-width:560px;opacity:.93;line-height:1.8}
+.btn{display:inline-block;padding:12px 26px;border-radius:999px;text-decoration:none;font-weight:700;margin:4px}
+.btn-orange{background:#ff7a1a;color:#fff}.btn-ghost{border:1px solid #ffffff88;color:#fff}
+section{max-width:1000px;margin:auto;padding:28px 16px}
+h2{font-size:26px;margin-bottom:6px}.sub{color:#5a6b80;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px #0b3a6e14;border:2px solid transparent;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-3px)}
+.card.selected{border-color:#ff7a1a}
+.badge{display:inline-block;background:#0b3a6e;color:#fff;font-size:12px;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+.card h3{font-size:18px;margin-bottom:6px}.card p{color:#5a6b80;font-size:14px;line-height:1.8}
+.price{font-size:26px;font-weight:800;color:#ff7a1a;margin-top:10px}
+.order{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 18px #0b3a6e14}
+label{font-weight:700;display:block;margin:14px 0 8px}
+textarea,input{width:100%;padding:12px;border:1px solid #cfd9e4;border-radius:12px;font-size:15px;font-family:inherit;resize:vertical}
+#preview{background:#f2f5f9;border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;font-size:14px;line-height:1.9}
+.wa{display:block;text-align:center;background:#1faa55;color:#fff;text-decoration:none;padding:15px;border-radius:12px;font-weight:800;font-size:17px;margin-top:14px}
+footer{background:#071a33;color:#fff;text-align:center;padding:26px 16px;line-height:2}
+footer a{color:#ffb37a;text-decoration:none;font-weight:700}
+select{width:100%;padding:12px;border:1px solid #cfd9e4;border-radius:12px;font-size:15px;font-family:inherit;background:#fff}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px #0b3a6e14;line-height:2}
+.vs .price{font-size:22px}
+details{background:#fff;border-radius:12px;padding:16px 18px;margin-bottom:10px;box-shadow:0 4px 18px #0b3a6e10}
+summary{font-weight:700;cursor:pointer}
+details p{color:#5a6b80;line-height:1.9;margin-top:8px}
+.sticky{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:10px 14px;background:#071a33f2;z-index:20}
+.sticky a{flex:1;text-align:center;color:#fff;text-decoration:none;padding:13px;border-radius:12px;font-weight:800}
+.sticky .call{background:#ff7a1a}.sticky .whats{background:#1faa55}
+body{padding-bottom:74px}
+.lang{background:#ffffff22;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700}
+@media(max-width:640px){.compare{grid-template-columns:1fr}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header><b data-ar="قرطام استيل" data-en="Kortam Steel">قرطام استيل</b><span>KORTAM STEEL</span><button class="lang" id="langBtn" onclick="toggleLang()">EN</button></header>
+
+<div class="hero">
+  <h1>مخزنك في <em>أمان</em></h1>
+  <p>مع قرطام استيل، سواء كنت بتجهز مخزن أو ثلاجة، بنوفرلك حلول تخزين وتحميل قوية وعملية، بجودة الحديد اللي تقدر تعتمد عليها. رامبات بحمولات من 4 لـ10 طن، بدهان فرن، وعلى حسب طلبك.</p>
+  <a class="btn btn-orange" href="#order">اطلب الآن</a>
+  <a class="btn btn-ghost" href="#products">شاهد المنتجات</a>
+</div>
+
+<section id="products">
+  <h2>رامبات التحميل</h2>
+  <p class="sub">اختار الرامب المناسب لشغلك، وبعدين زوّد أي تفصيلة عايزها تحت.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="order">
+  <h2>اطلب رامبك</h2>
+  <p class="sub">اختار المنتج من فوق، واكتب أي تفاصيل إضافية، والطلب هيوصلك جاهز على واتساب.</p>
+  <div class="order">
+    <div id="chosen"></div>
+    <label for="name">اسمك</label>
+    <input id="name" placeholder="مثال: أحمد محمد">
+    <label for="details">تفاصيل إضافية عايز تضيفها في الرامب أو الحاجة</label>
+    <textarea id="details" rows="4" placeholder="مثال: عايز لون معين، عجلات أكبر، طول مختلف، مكان التسليم..."></textarea>
+    <div id="preview"></div>
+    <a class="wa" id="wa" href="#" target="_blank">اطلب عبر واتساب بالتفاصيل</a>
+  </div>
+</section>
+
+<section id="compare">
+  <h2 data-ar="قارن بين رامبين" data-en="Compare two ramps">قارن بين رامبين</h2>
+  <p class="sub" data-ar="اختار رامبين وشوف الفرق في الحمولة والمواصفات والسعر جنب بعض." data-en="Pick two ramps and see capacity, specs and price side by side.">اختار رامبين وشوف الفرق في الحمولة والمواصفات والسعر جنب بعض.</p>
+  <div class="compare">
+    <div><label for="cmpA" data-ar="الرامب الأول" data-en="First ramp">الرامب الأول</label><select id="cmpA"></select><div class="vs" id="vsA" style="margin-top:12px"></div></div>
+    <div><label for="cmpB" data-ar="الرامب التاني" data-en="Second ramp">الرامب التاني</label><select id="cmpB"></select><div class="vs" id="vsB" style="margin-top:12px"></div></div>
+  </div>
+  <p id="cmpDiff" style="margin-top:14px;font-weight:700"></p>
+</section>
+
+<section id="storage">
+  <h2 data-ar="حلول التخزين" data-en="Storage solutions">حلول التخزين</h2>
+  <p class="sub" data-ar="مش رامبات بس، عندنا حلول تخزين حديد قوية وعملية للمخازن والثلاجات، بدهان فرن وبجودة تعتمد عليها." data-en="Not just ramps: strong, practical steel storage solutions for warehouses and cold stores, with oven paint and quality you can rely on.">مش رامبات بس، عندنا حلول تخزين حديد قوية وعملية للمخازن والثلاجات، بدهان فرن وبجودة تعتمد عليها.</p>
+  <div class="grid">
+    <div class="card"><span class="badge" data-ar="تخزين" data-en="Storage">تخزين</span><h3 data-ar="أقفاص تخزين حديد" data-en="Steel storage cages">أقفاص تخزين حديد</h3><p data-ar="أقفاص قوية لتنظيم المخزن وحماية البضاعة، تتصنع على حسب المقاس اللي تحتاجه وبدهان فرن." data-en="Strong cages to organize your warehouse and protect goods, made to your size with oven paint.">أقفاص قوية لتنظيم المخزن وحماية البضاعة، تتصنع على حسب المقاس اللي تحتاجه وبدهان فرن.</p></div>
+    <div class="card"><span class="badge" data-ar="تخزين" data-en="Storage">تخزين</span><h3 data-ar="قواعد وبالتات حديد" data-en="Steel bases and pallets">قواعد وبالتات حديد</h3><p data-ar="قواعد تحميل حديد تتحمل الشغل اليومي في المخازن والثلاجات، وعلى حسب طلبك." data-en="Steel loading bases built for daily warehouse and cold-store work, made to order.">قواعد تحميل حديد تتحمل الشغل اليومي في المخازن والثلاجات، وعلى حسب طلبك.</p></div>
+  </div>
+  <p style="margin-top:14px" data-ar="عايز مقاس أو تفصيلة معينة؟ اكتبها في خانة التفاصيل فوق وابعت الطلب واتساب." data-en="Need a specific size or detail? Write it in the details box above and send your order on WhatsApp.">عايز مقاس أو تفصيلة معينة؟ اكتبها في خانة التفاصيل فوق وابعت الطلب واتساب.</p>
+</section>
+
+<section id="faq">
+  <h2 data-ar="أسئلة شائعة" data-en="FAQ">أسئلة شائعة</h2>
+  <p class="sub" data-ar="إجابات سريعة على أكتر أسئلة بتتسأل." data-en="Quick answers to the most common questions.">إجابات سريعة على أكتر أسئلة بتتسأل.</p>
+  <details><summary data-ar="الرامب بيتصنع على حسب الطلب؟" data-en="Are ramps made to order?">الرامب بيتصنع على حسب الطلب؟</summary><p data-ar="أيوه، الرامبات بحمولات من 4 لـ10 طن وعلى حسب طلبك، ولو عايز تفصيلة معينة اكتبها في خانة التفاصيل." data-en="Yes, ramps from 4 to 10 tons, made to your order. Write any special detail in the details box.">أيوه، الرامبات بحمولات من 4 لـ10 طن وعلى حسب طلبك، ولو عايز تفصيلة معينة اكتبها في خانة التفاصيل.</p></details>
+  <details><summary data-ar="الدهان نوعه إيه؟" data-en="What paint is used?">الدهان نوعه إيه؟</summary><p data-ar="دهان فرن، بيحمي الحديد ويديله عمر أطول في الشغل اليومي." data-en="Oven paint, protecting the steel for longer daily use.">دهان فرن، بيحمي الحديد ويديله عمر أطول في الشغل اليومي.</p></details>
+  <details><summary data-ar="أطلب إزاي؟" data-en="How do I order?">أطلب إزاي؟</summary><p data-ar="اختار الرامب من الموقع، اكتب اسمك وأي تفاصيل إضافية، ودوس اطلب عبر واتساب، أو كلمنا على 01014607777." data-en="Pick a ramp, add your name and any details, then tap order on WhatsApp, or call 01014607777.">اختار الرامب من الموقع، اكتب اسمك وأي تفاصيل إضافية، ودوس اطلب عبر واتساب، أو كلمنا على 01014607777.</p></details>
+  <details><summary data-ar="مدة التصنيع والتوصيل؟" data-en="Manufacturing and delivery time?">مدة التصنيع والتوصيل؟</summary><p data-ar="بتتحدد حسب نوع الرامب والتفاصيل المطلوبة، كلمنا واتساب وهنقولك المدة بالظبط قبل ما تأكد الطلب." data-en="It depends on the ramp type and details. Message us on WhatsApp and we will confirm the exact time before you order.">بتتحدد حسب نوع الرامب والتفاصيل المطلوبة، كلمنا واتساب وهنقولك المدة بالظبط قبل ما تأكد الطلب.</p></details>
+</section>
+
+<section id="jobs">
+  <h2 data-ar="انضم لفريق قرطام استيل" data-en="Join Kortam Steel">انضم لفريق قرطام استيل</h2>
+  <p class="sub" data-ar="مطلوب فنيين لحام ومساعدي فني لحام." data-en="We are hiring welding technicians and welding technician assistants.">مطلوب فنيين لحام ومساعدي فني لحام.</p>
+  <div class="order">
+    <p style="line-height:2" data-ar="لو عندك خبرة في اللحام أو عايز تتعلم وتشتغل مع فريق محترم، كلمنا على 01014607777 أو 01017574574، أو ابعت اسمك وخبرتك واتساب." data-en="If you have welding experience or want to learn with a solid team, call 01014607777 or 01017574574, or send your name and experience on WhatsApp.">لو عندك خبرة في اللحام أو عايز تتعلم وتشتغل مع فريق محترم، كلمنا على 01014607777 أو 01017574574، أو ابعت اسمك وخبرتك واتساب.</p>
+    <a class="wa" href="https://wa.me/201014607777?text=%D8%A3%D9%86%D8%A7%20%D9%85%D9%87%D8%AA%D9%85%20%D8%A8%D9%88%D8%B8%D9%8A%D9%81%D8%A9%20%D9%81%D9%86%D9%8A%20%D9%84%D8%AD%D8%A7%D9%85%20%D9%81%D9%8A%20%D9%82%D8%B1%D8%B7%D8%A7%D9%85%20%D8%A7%D8%B3%D8%AA%D9%8A%D9%84" target="_blank" data-ar="قدّم عبر واتساب" data-en="Apply on WhatsApp">قدّم عبر واتساب</a>
+  </div>
+</section>
+
+<div class="sticky">
+  <a class="call" href="tel:+201014607777" data-ar="اتصل بينا" data-en="Call us">اتصل بينا</a>
+  <a class="whats" href="https://wa.me/201014607777" target="_blank" data-ar="واتساب" data-en="WhatsApp">واتساب</a>
+</div>
+
+<footer>
+  <b>قرطام استيل</b> — قوة الحديد وأمان التخزين<br>
+  المهندس عبد العزيز قرطام<br>
+  <a href="tel:+201014607777">01014607777</a> •
+  <a href="tel:+201017574574">01017574574</a>
+</footer>
+
+<script>
+const products = [
+  {name:'رامب ثابت حسب الطلب', ton:4, spec:'حمولة 4 طن • 2 عجلة حركة • دهان فرن • يتصنع على حسب طلبك', price:120000},
+  {name:'رامب ثابت 2×7', ton:4, spec:'حمولة 4 طن • نزول فقط بدون استراحة • 2 عجلة حركة • دهان فرن', price:150000},
+  {name:'رامب متحرك 2×7', ton:4, spec:'حمولة 4 طن • نزول فقط بدون استراحة • 2 عجلة حركة • 2 جاك يدوي • دهان فرن', price:180000},
+  {name:'رامب متحرك هيدروليك 2×8', ton:5, spec:'حمولة 5 طن • رفع هيدروليك • 2 عجلة حركة • 2 جاك • بدون استراحة • دهان فرن', price:220000},
+  {name:'رامب متحرك هيدروليك 2×13', ton:8, spec:'حمولة 8 طن • وحدة رفع هيدروليك • 2 عجلة حركة • 4 جاك ميكانيكا • استراحة • دهان فرن', price:350000},
+  {name:'رامب متحرك هيدروليك 2.5×13', ton:10, spec:'حمولة 10 طن • رفع هيدروليك • 2 عجلة حركة • 6 جاك • استراحة • دهان فرن', price:410000}
+];
+let selected = 0;
+const fmt = n => n.toLocaleString('en-US');
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  products.forEach((p,i)=>{
+    const card = document.createElement('div');
+    card.className = 'card' + (i===selected ? ' selected' : '');
+    card.innerHTML = '<span class="badge">' + p.ton + ' طن</span><h3>' + p.name + '</h3><p>' + p.spec + '</p><div class="price">' + fmt(p.price) + ' جنيه</div>';
+    card.onclick = ()=>{ selected=i; render(); };
+    grid.appendChild(card);
+  });
+  const p = products[selected];
+  document.getElementById('chosen').innerHTML =
+    '<b>المنتج المختار:</b> ' + p.name + ' — ' + fmt(p.price) + ' جنيه';
+  const name = document.getElementById('name').value.trim();
+  const details = document.getElementById('details').value.trim();
+  let msg = 'أنا مهتم بـ' + p.name + ' بسعر ' + fmt(p.price) + ' جنيه';
+  if(name) msg = 'أنا ' + name + '، و' + msg;
+  if(details) msg += '\nتفاصيل إضافية: ' + details;
+  document.getElementById('preview').textContent = 'الرسالة اللي هتتبعت:\n' + msg;
+  document.getElementById('wa').href =
+    'https://wa.me/201014607777?text=' + encodeURIComponent(msg);
+}
+document.getElementById('name').addEventListener('input', render);
+document.getElementById('details').addEventListener('input', render);
+render();
+
+let lang = 'ar';
+function toggleLang(){
+  lang = lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+  document.querySelectorAll('[data-ar]').forEach(el=>{ el.textContent = el.dataset[lang]; });
+}
+function fillCompare(){
+  const a = document.getElementById('cmpA'), b = document.getElementById('cmpB');
+  products.forEach((p,i)=>{
+    a.innerHTML += '<option value="'+i+'">'+p.name+'</option>';
+    b.innerHTML += '<option value="'+i+'">'+p.name+'</option>';
+  });
+  a.value = 0; b.value = products.length - 1;
+  a.onchange = b.onchange = showCompare;
+  showCompare();
+}
+function showCompare(){
+  const pa = products[document.getElementById('cmpA').value];
+  const pb = products[document.getElementById('cmpB').value];
+  const card = p => '<b>'+p.name+'</b><br>الحمولة: '+p.ton+' طن<br>'+p.spec+'<div class="price">'+fmt(p.price)+' جنيه</div>';
+  document.getElementById('vsA').innerHTML = card(pa);
+  document.getElementById('vsB').innerHTML = card(pb);
+  const diff = Math.abs(pa.price - pb.price);
+  document.getElementById('cmpDiff').textContent = diff === 0
+    ? 'نفس السعر، الفرق في المواصفات بس.'
+    : 'فرق السعر بينهم: ' + fmt(diff) + ' جنيه.';
+}
+fillCompare();
+</script>
+</body>
+</html>
