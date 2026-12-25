@@ -4300,8 +4300,7 @@ void main() {
 })();
 </script>
 <script>
-/* Kortam Steel - hydraulic dock leveler (v10: his photo - free-standing base frame,
-   platform tilted up at the rear, lip on hinge tubes, two cylinders, power unit) */
+/* Kortam Steel - hydraulic dock leveler (v9: his real unit - checkered deck, lip on hinge tubes, two cylinders, no scissor) */
 (function () {
   var M = window.K3DMODELS, T = M.T;
   var V = function (x, y, z) { return new T.Vector3(x, y, z); };
@@ -4311,35 +4310,31 @@ void main() {
     var m = M.mats(pal);
     var root = new T.Group();
 
-    /* his figures: 2.00 wide, 2.80 deck, 0.40 lip, 3.20 total, 1.00 lift,
-       8 mm plate, channel 14 chassis, 10 t */
+    /* brochure figures: 2.00 wide, 2.80 long, 0.40 lip, 1.00 lift, 8 mm plate, 10 t */
     var W = cfg.width || 2.00;
     var L = cfg.length || 2.80;
     var LIP = 0.40;
-    var LIFT = cfg.lift || 1.00;
-    var DECK_T = 0.06;
-    var BASE_H = 0.17;
-    var Y_REAR = 1.04;          /* deck top at the hinge, at rest */
-    var Y_FRONT = 0.62;         /* deck top at the lip edge, at rest */
-    var ANG = Math.atan((Y_REAR - Y_FRONT) / L);
-    var CA = Math.cos(ANG), SA = Math.sin(ANG);
+    var LIFT = 1.00;
+    var DECK_T = 0.075;
+    var BOX_D = 0.20;          /* depth of the deck box */
+    var FRAME_H = 0.13;
+    var DOWN_Y = 0.70;         /* deck top when parked, level with the floor */
 
     var BLUE = '#2f6fb5';
-    var dm = M.diamondMaps ? M.diamondMaps(BLUE, 0.7) : null;
+    var dm = M.diamondMaps ? M.diamondMaps(BLUE, 1.30) : null;
     var deckMat = new T.MeshStandardMaterial({
       color: BLUE, roughness: 0.52, metalness: 0.26, envMapIntensity: 0.5,
-      map: dm ? M.tex(dm.map, 4, 3) : null,
-      bumpMap: dm ? M.tex(dm.bump, 4, 3, true) : null, bumpScale: 0.008
+      map: dm ? M.tex(dm.map, 11, 8) : null,
+      bumpMap: dm ? M.tex(dm.bump, 11, 8, true) : null, bumpScale: 0.02
     });
-    var blue = new T.MeshStandardMaterial({ color: BLUE, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.5 });
-    var blueDark = new T.MeshStandardMaterial({ color: '#255c9a', roughness: 0.52, metalness: 0.3, envMapIntensity: 0.45 });
-    var blackMat = new T.MeshStandardMaterial({ color: '#15171a', roughness: 0.62, metalness: 0.32, envMapIntensity: 0.4 });
-    var plateMat = new T.MeshStandardMaterial({ color: '#9fa8b2', roughness: 0.55, metalness: 0.65, envMapIntensity: 0.6 });
-    var tankMat = new T.MeshStandardMaterial({ color: '#a7b0ba', roughness: 0.42, metalness: 0.72, envMapIntensity: 0.7 });
-    var holeMat = new T.MeshStandardMaterial({ color: '#0b0f14', roughness: 0.92, metalness: 0.1 });
-    var hoseMat = new T.MeshStandardMaterial({ color: '#121317', roughness: 0.85, metalness: 0.05 });
-    var labelMat = new T.MeshStandardMaterial({ color: '#eef2f7', roughness: 0.6, metalness: 0.05 });
+    var deckSide = new T.MeshStandardMaterial({ color: BLUE, roughness: 0.55, metalness: 0.28, envMapIntensity: 0.45 });
+    var baseBlue = new T.MeshStandardMaterial({ color: BLUE, roughness: 0.45, metalness: 0.32, envMapIntensity: 0.55 });
+    var cylBlue = new T.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.62, metalness: 0.35, envMapIntensity: 0.45 });
+    var hoseMat = new T.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.85, metalness: 0.05 });
+    var floorMat = new T.MeshStandardMaterial({ color: '#eef2f7', roughness: 0.95, metalness: 0.02 });
+    var pitMat = new T.MeshStandardMaterial({ color: '#3c444d', roughness: 0.96, metalness: 0.02 });
 
+    /* triangular plate extruded across the deck, for the wedge sides */
     function prism(points, depth, mat) {
       var sh = new T.Shape();
       sh.moveTo(points[0][0], points[0][1]);
@@ -4351,220 +4346,164 @@ void main() {
       return mesh;
     }
 
-    /* ================= free-standing base frame on the floor ================= */
-    var BX0 = -1.55, BX1 = 1.50;
-    var BZ = 1.02, BZIN = 0.90;
+    /* ================= pit floor, base frame ================= */
+    var FX = 2.30, FZ = 1.85;
+    var ox = L / 2 + 0.06, oz = W / 2 + 0.06;
+    var fy = DOWN_Y - 0.07;
+    var py = 0.09;              /* pit floor, below the deepest part of the wedge */
+    var YARD = -0.55;            /* yard level in front of the dock */
 
-    /* a channel: web plus two flanges turned to the inside of the frame */
-    function chanX(xc, len, z, inward) {
-      M.box(len, BASE_H, 0.035, blue, xc, BASE_H / 2, z, root);
-      M.box(len, 0.024, 0.115, blue, xc, BASE_H - 0.012, z + inward * 0.075, root);
-      M.box(len, 0.024, 0.115, blue, xc, 0.012, z + inward * 0.075, root);
-    }
-    function chanZ(x, len, zc, inward) {
-      M.box(0.035, BASE_H, len, blue, x, BASE_H / 2, zc, root);
-      M.box(0.115, 0.024, len, blue, x + inward * 0.075, BASE_H - 0.012, zc, root);
-      M.box(0.115, 0.024, len, blue, x + inward * 0.075, 0.012, zc, root);
-    }
-
-    chanX((BX0 + BX1) / 2, BX1 - BX0, BZ, -1);
-    chanX((BX0 + BX1) / 2, BX1 - BX0, -BZ, 1);
-    chanZ(BX0 + 0.018, 2 * BZ, 0, 1);              /* rear member */
-    chanZ(-0.70, 2 * BZ, 0, 1);                    /* mid member */
-
-    /* front member with two forklift pockets cut through the web */
-    (function () {
-      var x = BX1 - 0.018, PZ = [-0.60, 0.60], PW = 0.34;
-      var segs = [[-BZ, PZ[0] - PW / 2], [PZ[0] + PW / 2, PZ[1] - PW / 2], [PZ[1] + PW / 2, BZ]];
-      segs.forEach(function (s) {
-        M.box(0.035, BASE_H, s[1] - s[0], blue, x, BASE_H / 2, (s[0] + s[1]) / 2, root);
-      });
-      PZ.forEach(function (z) {
-        M.box(0.34, BASE_H - 0.06, PW, holeMat, x - 0.20, (BASE_H - 0.06) / 2 + 0.014, z, root);
-      });
-      M.box(0.115, 0.024, 2 * BZ, blue, x - 0.075, BASE_H - 0.012, 0, root);
-      M.box(0.115, 0.024, 2 * BZ, blue, x - 0.075, 0.012, 0, root);
-      /* data plate on the front face */
-      M.box(0.012, 0.10, 0.26, labelMat, BX1 + 0.004, BASE_H * 0.56, 0.24, root);
-      [0.03, 0.0, -0.03].forEach(function (dz) {
-        M.box(0.013, 0.008, 0.20, blackMat, BX1 + 0.005, BASE_H * 0.56, 0.24 + dz, root);
-      });
-    })();
-
-    /* steel floor plate inside the front bay: the power unit stands on it */
-    M.box(2.08, 0.028, 2 * BZIN, plateMat, 0.40, 0.028, 0, root);
-    /* and a pair of runners under it so it does not read as a slab */
+    var base = new T.Group();
+    base.position.y = py;
+    root.add(base);
+    var bw = 0.19;
     [-1, 1].forEach(function (s) {
-      M.box(2.08, 0.03, 0.10, blueDark, 0.40, 0.012, s * (BZIN - 0.06), root);
+      M.box(L - 0.36, FRAME_H, bw, baseBlue, 0, FRAME_H / 2, s * (W / 2 - 0.26), base);
+      M.box(bw, FRAME_H, W - 0.36, baseBlue, s * (L / 2 - 0.24), FRAME_H / 2, 0, base);
+    });
+    [-0.80, 0.0, 0.80].forEach(function (x) {
+      M.box(0.16, 0.16, W - 0.46, baseBlue, x, FRAME_H - 0.02, 0, base);
+    });
+    /* forklift slots and the data plate on the front rail */
+    var slotMat = new T.MeshStandardMaterial({ color: '#10161d', roughness: 0.9, metalness: 0.1 });
+    [-0.62, 0.62].forEach(function (x) {
+      M.box(0.30, FRAME_H * 0.52, 0.02, slotMat, x, FRAME_H * 0.5, W / 2 - 0.26 + bw / 2 + 0.004, base);
+    });
+    var plateMat = new T.MeshStandardMaterial({ color: '#eef2f7', roughness: 0.6, metalness: 0.05 });
+    M.box(0.22, 0.10, 0.012, plateMat, 0, FRAME_H * 0.55, W / 2 - 0.26 + bw / 2 + 0.008, base);
+    M.box(0.20, 0.008, 0.013, slotMat, 0, FRAME_H * 0.55 + 0.012, W / 2 - 0.26 + bw / 2 + 0.009, base);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
+      M.box(0.24, 0.02, 0.24, m.steel, c[0] * (L / 2 - 0.30), 0.01, c[1] * (W / 2 - 0.26), base);
     });
 
-    /* rear posts carrying the hinge */
-    [-1, 1].forEach(function (s) {
-      M.box(0.11, Y_REAR - BASE_H - 0.06, 0.11, blue, -1.46, BASE_H + (Y_REAR - BASE_H - 0.06) / 2, s * 0.94, root);
-      M.box(0.13, 0.12, 0.14, blueDark, -1.40, Y_REAR - 0.09, s * 0.94, root);
-    });
-    /* hinge tube */
-    (function () {
-      var t = M.cyl(0.044, 0.044, 1.86, blueDark, 12);
-      t.rotation.x = Math.PI / 2;
-      t.position.set(-1.40, Y_REAR - 0.15, 0);
-      root.add(t);
-    })();
+    /* a narrow concrete ring at floor level: the deck sits flush in it and the
+       pit opening shows, without a yard slab that would shrink the machine in frame */
+    /* no concrete collar: the deck sits flush in the pit and the rim is the floor line */
+    /* pit lining and pit floor */
+    /* floor with a rectangular opening; the frame sits down inside it */
+    var FW = 4.2, FD = 3.3, FT = 0.05;
+    M.box(FW, FT, FD / 2 - oz, floorMat, 0, -FT / 2, (oz + FD / 2) / 2, root);
+    M.box(FW, FT, FD / 2 - oz, floorMat, 0, -FT / 2, -(oz + FD / 2) / 2, root);
+    M.box(FW / 2 - ox, FT, 2 * oz, floorMat, (ox + FW / 2) / 2, -FT / 2, 0, root);
+    M.box(FW / 2 - ox, FT, 2 * oz, floorMat, -(ox + FW / 2) / 2, -FT / 2, 0, root);
+    /* the opening's inner walls, darker, and its floor */
+    var wallH = py + FT;
+    M.box(2 * ox, wallH, 0.05, pitMat, 0, -FT + wallH / 2, oz - 0.025, root);
+    M.box(2 * ox, wallH, 0.05, pitMat, 0, -FT + wallH / 2, -(oz - 0.025), root);
+    M.box(0.05, wallH, 2 * oz, pitMat, ox - 0.025, -FT + wallH / 2, 0, root);
+    M.box(0.05, wallH, 2 * oz, pitMat, -(ox - 0.025), -FT + wallH / 2, 0, root);
+    M.box(2 * ox, 0.03, 2 * oz, pitMat, 0, py + 0.015, 0, root);
 
-    /* ================= platform: tilted up at the rear, lip at the low edge ================= */
+    /* ================= deck: checkered plate on a deep box ================= */
     var deck = new T.Group();
-    deck.position.set(-L / 2, Y_REAR, 0);
-    deck.rotation.z = -ANG;
+    deck.position.set(0, DOWN_Y, 0);
     root.add(deck);
 
-    var plate = new T.Mesh(new T.BoxGeometry(L, DECK_T, W), [blueDark, blueDark, deckMat, blueDark, blueDark, blueDark]);
-    plate.position.set(L / 2, -DECK_T / 2, 0);
+    var plate = new T.Mesh(new T.BoxGeometry(L, DECK_T, W), [deckSide, deckSide, deckMat, deckSide, deckSide, deckSide]);
+    plate.position.set(0, -DECK_T / 2, 0);
     plate.castShadow = true; plate.receiveShadow = true;
     deck.add(plate);
-
-    /* shallow side skirt along the deck, and the deep triangular gusset at the rear */
+    var SK = 0.06;
+    var DEEP = 0.46, SHALLOW = 0.15;      /* the wedge: deep at the lip end, thin at the back */
+    /* triangular side panels, deepest at the front edge */
     [-1, 1].forEach(function (s) {
-      var gus = prism([[0.03, -DECK_T], [1.02, -DECK_T], [0.03, -0.80]], 0.035, blueDark);
-      gus.position.z = s > 0 ? (W / 2 - 0.035) : (-W / 2);
-      deck.add(gus);
+      var side = prism([[-L / 2, -DECK_T], [L / 2, -DECK_T], [L / 2, -DECK_T - DEEP], [-L / 2, -DECK_T - SHALLOW]], SK, deckSide);
+      side.position.set(0, 0, s * (W / 2 - SK) - (s > 0 ? 0 : SK));
+      deck.add(side);
     });
-
-    /* cross ribs under the plate, and the two edge beams */
-    var RIB = 6;
+    /* only a thin edge beam front and back, so the underside stays open */
+    M.box(SK, 0.06, W - 2 * SK, deckSide, L / 2 - SK / 2, -DECK_T - 0.03, 0, deck);
+    M.box(SK, 0.06, W - 2 * SK, deckSide, -L / 2 + SK / 2, -DECK_T - 0.03, 0, deck);
+    /* deep ribs across the underside: the deck is a plate on fins, open between them */
+    var RIB = 5;
     for (var ri = 0; ri < RIB; ri++) {
-      var rx = 0.30 + (L - 0.62) * ri / (RIB - 1);
-      M.box(0.075, 0.19, W - 0.07, blueDark, rx, -DECK_T - 0.095, 0, deck);
+      var rx = -L / 2 + 0.22 + (L - 0.44) * ri / (RIB - 1);
+      var hh = SHALLOW + (DEEP - SHALLOW) * (rx + L / 2) / L - 0.06;
+      M.box(0.09, hh, W - 2 * SK, deckSide, rx, -DECK_T - hh / 2, 0, deck);
     }
-    M.box(0.07, 0.16, W, blueDark, L - 0.035, -DECK_T - 0.08, 0, deck);
-
-    /* cylinder eyes on the underside */
-    [-1, 1].forEach(function (s) {
-      M.box(0.17, 0.15, 0.11, blueDark, 0.80, -DECK_T - 0.15, s * 0.86, deck);
-    });
 
     /* ================= lip on hinge tubes ================= */
     var lip = new T.Group();
-    lip.position.set(L, -DECK_T, 0);
+    lip.position.set(L / 2, -DECK_T, 0);
     deck.add(lip);
-    var lpT = new T.Mesh(new T.BoxGeometry(LIP, 0.055, W), [blueDark, blueDark, deckMat, blueDark, blueDark, blueDark]);
-    lpT.position.set(LIP / 2, -0.028, 0);
-    lpT.castShadow = true; lpT.receiveShadow = true;
-    lip.add(lpT);
-    [-1, 1].forEach(function (s) {
-      M.box(LIP, 0.12, 0.04, blueDark, LIP / 2, -0.10, s * (W / 2 - 0.02), lip);
+    var lp = new T.Mesh(new T.BoxGeometry(LIP, 0.07, W - 0.02), [deckSide, deckSide, deckMat, deckSide, deckSide, deckSide]);
+    lp.position.set(LIP / 2, 0, 0);
+    lp.castShadow = true; lp.receiveShadow = true;
+    lip.add(lp);
+    M.box(LIP, 0.10, 0.05, deckSide, LIP / 2, -0.075, W / 2 - 0.045, lip);
+    M.box(LIP, 0.10, 0.05, deckSide, LIP / 2, -0.075, -(W / 2 - 0.045), lip);
+    [-0.80, -0.48, -0.16, 0.16, 0.48, 0.80].forEach(function (z) {
+      var h = M.cyl(0.040, 0.040, 0.16, baseBlue, 12);
+      h.rotation.x = Math.PI / 2;
+      h.position.set(0, 0.03, z);
+      lip.add(h);
     });
-    /* the hinge itself: knuckles across the width */
-    for (var k = 0; k < 13; k++) {
-      var kn = M.cyl(0.036, 0.036, 0.12, blueDark, 10);
-      kn.rotation.x = Math.PI / 2;
-      kn.position.set(0, -0.005, -0.90 + k * 0.15);
-      lip.add(kn);
-    }
-    /* lip lug and its link, in the middle where his has it */
-    M.box(0.15, 0.13, 0.032, blackMat, -0.05, -0.06, 0.085, lip);
-    M.box(0.15, 0.13, 0.032, blackMat, -0.05, -0.06, -0.085, lip);
-    (function () {
-      var pin = M.cyl(0.026, 0.026, 0.21, m.steel, 10);
-      pin.rotation.x = Math.PI / 2;
-      pin.position.set(-0.10, -0.09, 0);
-      lip.add(pin);
-      var arm = M.box(0.20, 0.055, 0.06, blackMat, -0.20, -0.09, 0, lip);
-      arm.rotation.z = 0.22;
-    })();
 
-    /* ================= power unit on the base plate ================= */
-    (function () {
-      var pu = new T.Group();
-      pu.position.set(0, 0.042, 0);
-      root.add(pu);
-      /* tank lying along the machine, grey */
-      var tk = M.cyl(0.185, 0.185, 0.46, tankMat, 20);
-      tk.rotation.z = Math.PI / 2;
-      tk.position.set(-0.78, 0.185, 0.02);
-      pu.add(tk);
-      [-1, 1].forEach(function (s) {
-        var band = M.cyl(0.196, 0.196, 0.05, blackMat, 20);
-        band.rotation.z = Math.PI / 2;
-        band.position.set(-0.78 + s * 0.17, 0.185, 0.02);
-        pu.add(band);
-      });
-      /* motor and pump block */
-      M.box(0.34, 0.30, 0.34, blackMat, -0.24, 0.15, 0.02, pu);
-      M.box(0.26, 0.09, 0.26, blackMat, -0.24, 0.34, 0.02, pu);
-      M.box(0.14, 0.13, 0.16, blueDark, -0.02, 0.14, 0.02, pu);
-      /* valve and hoses to the two cylinders */
-      [-1, 1].forEach(function (s) {
-        M.tube([V(-0.12, 0.20, 0.02 + s * 0.06),
-                V(0.02, 0.16, 0.02 + s * 0.20),
-                V(0.16, 0.20, 0.02 + s * 0.52),
-                V(0.20, 0.24, s * 0.66)], 0.016, hoseMat, pu);
-      });
-      M.tube([V(-0.60, 0.36, 0.02), V(-0.42, 0.40, 0.02), V(-0.28, 0.36, 0.02)], 0.014, hoseMat, pu);
-    })();
-
-    /* ================= the two hydraulic cylinders ================= */
+    /* ================= two hydraulic cylinders ================= */
     var cyls = [];
     [-1, 1].forEach(function (s) {
-      var barrel = M.cyl(0.092, 0.092, 0.60, blackMat, 16);
+      var z = s * (W / 2 - 0.42);
+      var barrel = M.cyl(0.145, 0.145, 0.60, cylBlue, 14);
+      barrel.castShadow = true;
       root.add(barrel);
-      var rod = M.cyl(0.050, 0.050, 0.60, m.chrome, 12);
+      var rod = M.cyl(0.110, 0.110, 0.50, m.steel, 12);
       root.add(rod);
-      /* the eye on the base plate */
-      M.box(0.20, 0.13, 0.13, blueDark, 0.20, 0.10, s * 0.42, root);
-      cyls.push({ s: s, z0: s * 0.42, z1: s * 0.86, barrel: barrel, rod: rod });
+      cyls.push({ z: z, barrel: barrel, rod: rod });
     });
 
-    /* ================= diagonal braces, one pair each side ================= */
-    var braces = [];
-    [-1, 1].forEach(function (s) {
-      [[-1.30, 0.45], [-0.55, 1.20]].forEach(function (bp) {
-        var g = new T.Mesh(new T.BoxGeometry(1, 0.07, 0.07), blue);
-        g.castShadow = true; g.receiveShadow = true;
-        root.add(g);
-        braces.push({ mesh: g, bx: bp[0], dx: bp[1], z: s * 0.92 });
-      });
+    /* ================= hoses ================= */
+    [-1, 1].forEach(function (s, i) {
+      var pts = [V(-0.55 + i * 0.06, py + FRAME_H + 0.04, s * (W / 2 - 0.26)),
+                 V(-0.55 + i * 0.06, py + FRAME_H + 0.10, s * (W / 2 + 0.26)),
+                 V(-0.80 + i * 0.06, py + 0.06, s * (W / 2 + 0.34))];
+      for (var k = 0; k < pts.length - 1; k++) {
+        var a = pts[k], b = pts[k + 1];
+        var dir = new T.Vector3().subVectors(b, a);
+        var len = dir.length();
+        var h = M.cyl(0.022, 0.022, len, hoseMat, 8);
+        h.position.copy(a).addScaledVector(dir.clone().normalize(), len / 2);
+        h.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+        root.add(h);
+      }
     });
 
-    /* ================= pose ================= */
+    /* ================= hoses that follow the deck ================= */
+    var dynHose = [];
+    [-1, 1].forEach(function (s3) {
+      var h = M.cyl(0.024, 0.024, 0.50, hoseMat, 8);
+      root.add(h);
+      dynHose.push({ mesh: h, z: s3 * (W / 2 - 0.28) });
+    });
+
+    /* ================= pose: parked is lip up, deck flush ================= */
     var state = { t: 0, target: 0 };
-
-    /* a point on the platform, in the machine's own coordinates */
-    function deckWorld(dx, dy, z, lift) {
-      return V(-L / 2 + dx * CA + dy * SA, Y_REAR + lift - dx * SA + dy * CA, z);
-    }
-    function strut(mesh, a, b) {
-      var d = new T.Vector3().subVectors(b, a);
-      var ln = Math.max(0.02, d.length());
-      var u = d.clone().normalize();
-      mesh.position.copy(a).addScaledVector(u, ln / 2);
-      mesh.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), u);
-      mesh.scale.set(ln, 1, 1);
-    }
-
     function apply(t) {
-      var lift = LIFT * t;
-      deck.position.y = Y_REAR + lift;
-      lip.rotation.z = -(Math.PI / 2) * t;   /* at rest the lip is out on the floor; raised it folds up */
-
+      deck.position.y = DOWN_Y + LIFT * t;
+      lip.rotation.z = -(Math.PI / 2) * (1 - t);
+      var underY = DOWN_Y + LIFT * t - DECK_T - BOX_D;
+      dynHose.forEach(function (hd) {
+        var a = V(-0.18, py + FRAME_H + 0.02, hd.z);
+        var b = V(0.30, underY + 0.03, hd.z);
+        var dv = new T.Vector3().subVectors(b, a);
+        var ln = dv.length();
+        var u2 = dv.clone().normalize();
+        hd.mesh.scale.set(1, ln / 0.50, 1);
+        hd.mesh.position.copy(a).addScaledVector(u2, ln / 2);
+        hd.mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), u2);
+      });
       cyls.forEach(function (c) {
-        var bot = V(0.20, 0.16, c.z0);
-        var top = deckWorld(0.80, -DECK_T - 0.16, c.z1, lift);
+        var bot = V(-0.62, py + FRAME_H + 0.02, c.z);
+        var top = V(0.42, Math.max(underY + 0.04, py + FRAME_H + 0.12), c.z);
         var dir = new T.Vector3().subVectors(top, bot);
-        var len = Math.max(0.30, dir.length());
+        var len = Math.max(0.24, dir.length());
         var u = dir.clone().normalize();
-        var bl = Math.min(0.60, len * 0.62);
+        var bl = Math.min(0.58, len * 0.60);
         c.barrel.position.copy(bot).addScaledVector(u, bl / 2);
         c.barrel.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), u);
-        var rodLen = Math.max(0.08, len - bl + 0.06);
-        c.rod.scale.y = rodLen / 0.60;
-        c.rod.position.copy(bot).addScaledVector(u, bl + rodLen / 2 - 0.03);
+        var rodLen = Math.max(0.10, len - bl);
+        c.rod.scale.y = rodLen / 0.50;
+        c.rod.position.copy(bot).addScaledVector(u, bl + rodLen / 2);
         c.rod.quaternion.copy(c.barrel.quaternion);
-      });
-
-      braces.forEach(function (b) {
-        var a = V(b.bx, BASE_H - 0.005, b.z);
-        var e = deckWorld(b.dx, -DECK_T - 0.12, b.z, lift);
-        strut(b.mesh, a, e);
       });
     }
     apply(0);
@@ -4585,10 +4524,28 @@ void main() {
       return true;
     };
 
-    root.userData.views = { iso: { yaw: 0.92, pitch: 0.30 }, side: { yaw: 0.05, pitch: 0.30 }, front: { yaw: Math.PI / 2, pitch: 0.18 } };
+    root.userData.views = { iso: { yaw: 0.92, pitch: 0.50 }, side: { yaw: 0.05, pitch: 0.42 }, front: { yaw: Math.PI / 2, pitch: 0.20 } };
+    root.userData.size = { x: FX + 1.3, y: DOWN_Y + LIFT + 0.3, z: 2 * FZ + 1.0 };
+    root.userData.center = new T.Vector3(0.2, (DOWN_Y + LIFT) * 0.35, 0);
+    /* pit opening drawn as a thin rim so the deck reads as sitting in a pit */
+    var rim = new T.Group();
+    M.box(0.06, 0.03, 2 * oz, m.steel, -ox, fy + 0.015, 0, rim);
+    M.box(2 * ox, 0.03, 0.06, m.steel, 0, fy + 0.015, oz, rim);
+    M.box(2 * ox, 0.03, 0.06, m.steel, 0, fy + 0.015, -oz, rim);
+    root.add(rim);
+    /* ground band around the pit: reads as the floor line the deck sits into */
+
+    /* pit: walls with real depth so the deck reads as sitting in the ground */
+    var pitWalls = new T.Group();
+    var pd = Math.max(0.10, fy - py);
+    /* section: keep the back wall and cut the two side walls away so the depth reads */
+    M.box(0.06, pd, 2 * oz, pitMat, -ox, py + pd / 2, 0, pitWalls);
+    root.add(pitWalls);
+    root.traverse(function (n) { if (n.isMesh && n.material === floorMat) n.userData.noDraw = true; });
     return root;
   };
 })();
+
 
 </script>
 <script>/* Kortam Steel - steel pallet cage (blue powder coat) */
@@ -6133,7 +6090,7 @@ function renderTable() {
     ensureViewer();
     applyModel(p);
     paintSize(p);
-    if (p.lift) setTimeout(function () { setLift(0); }, 90);   /* open at rest: the state his photo shows */
+    if (p.lift) setTimeout(function () { setLift(1); }, 90);   /* open raised: the state his photo shows */
   }
   function renderRows() {
     host.innerHTML = P.map(function (p, i) {
