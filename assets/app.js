@@ -2625,23 +2625,14 @@ function renderTable() {
     for (var i = 0; i < els.length; i++) els[i].textContent = els[i].getAttribute(ar ? 'data-ar' : 'data-en');
     var ph = document.querySelectorAll('[data-phar]');
     for (var j = 0; j < ph.length; j++) ph[j].placeholder = ph[j].getAttribute(ar ? 'data-phar' : 'data-phen');
-    var b = document.getElementById('langBtn');
-    if (b) {
-      b.textContent = ar ? 'EN' : 'عربي';
-      b.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
-    }
-    try { localStorage.setItem('cortam-lang', lang); } catch (e) {}
     var cx = document.getElementById('cmpClose');
     if (cx) cx.setAttribute('aria-label', ar ? 'إغلاق' : 'Close');
     fillOptions(); if (window.renderPicker) window.renderPicker(); renderTable(); order(); if (typeof calcRun === 'function') calcRun();
+    if (window.paintSel) window.paintSel();
     if (cmpModal && !cmpModal.hidden) renderCmp();
   }
-  var saved = 'ar';
-  try { saved = localStorage.getItem('cortam-lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  document.getElementById('langBtn').addEventListener('click', function () {
-    apply(document.documentElement.lang === 'ar' ? 'en' : 'ar');
-  });
-  apply(saved);
+  var forced = window.KORTAM_LANG || (document.documentElement.lang === 'en' ? 'en' : 'ar');
+  apply(forced);
 
   /* ---- 3D models: hero spins straight away, the rest start when scrolled into view ---- */
   if (!window.K3D) return;
