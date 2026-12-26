@@ -2250,6 +2250,7 @@ function renderTable() {
     }).join('');
   }
   function renderPanel(p) {
+var SLUG={c1:'ramp-fixed-custom',c2:'ramp-fixed-2x7',c3:'ramp-mobile-2x7',c4:'ramp-hydraulic-2x8',c5:'ramp-hydraulic-2x13',c6:'ramp-hydraulic-25x13',p1:'steel-pallet',p2:'steel-storage-cage',p3:'steel-trolley',d1:'hydraulic-dock-leveler'};
     tagEl.textContent = T(p.shortAr, p.shortEn);
     nameEl.textContent = ltr(T(p.ar, p.en));
     tagsEl.innerHTML = cardChips(p);
@@ -2262,6 +2263,10 @@ function renderTable() {
     if (p.photo) { photoImg.src = p.photo; photoEl.hidden = false; }
     else { photoEl.hidden = true; photoImg.removeAttribute('src'); }
     waEl.href = waLink(askMsg(p));
+    var pl=document.getElementById('pPhotoLink'), nl=document.getElementById('pNameLink');
+    var href=(lang==='ar'&&SLUG[p.id])?('/p/'+SLUG[p.id]+'.html'):'';
+    if(pl){ if(href) pl.setAttribute('href',href); else pl.removeAttribute('href'); }
+    if(nl){ if(href) nl.setAttribute('href',href); else nl.removeAttribute('href'); }
     liftEl.hidden = !p.lift;
   }
   /* ---- size control: one generator, the dimensions chosen inside it ---- */
